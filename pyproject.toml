@@ -1,0 +1,7 @@
+[project]
+name = "mywords"
+version = "1.0.0"
+description = "Add word app"
+
+[tool.flet]
+icon = "assets/icon.png"
