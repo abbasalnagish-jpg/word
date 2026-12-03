@@ -69,7 +69,7 @@ def main(page: ft.Page):
     def open_simple_action(e):
         if eng.value and arb.value:
             card[eng.value] = arb.value
-            page.open(
+            page.show_dialog(
                 ft.SnackBar(
                     content=ft.Text("The word has been added successfully"),
                     action="View",
@@ -82,7 +82,7 @@ def main(page: ft.Page):
             with open("card.json", "w", encoding="utf-8") as file:
                 json.dump(card, file, indent=4, ensure_ascii=False)
         else:
-            page.open(
+            page.show_dialog(
                 ft.SnackBar(
                     content=ft.Text("Please fill in all the fields"),
                 )
@@ -98,30 +98,3 @@ def main(page: ft.Page):
                 ft.View(spacing=20, horizontal_alignment=ft.CrossAxisAlignment.CENTER, vertical_alignment=ft.MainAxisAlignment.CENTER,
                     route="/home",
                     navigation_bar=ft.NavigationBar(on_change=on_nav_change, selected_index=1, destinations=[ft.NavigationBarDestination(icon=ft.Icons.PERSON, label="Word"), ft.NavigationBarDestination(icon=ft.Icons.HOME, label="Home")], bgcolor="#ff141414"),
-                    appbar=ft.AppBar(bgcolor="#ff101010", title=ft.Text("Add word", color="white", size=20), center_title=True),
-                    controls=[
-                        eng, arb, ft.Button("Add", bgcolor="#ff62b51e", color="white", width=200, style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=3)), on_click=open_simple_action),
-                    ]
-                )
-            )
-        elif page.route == "/word":
-            page.views.append(
-                ft.View(
-                    route="/word",
-                    scroll=ft.ScrollMode.AUTO,
-                    navigation_bar=ft.NavigationBar(on_change=on_nav_change, selected_index=0, destinations=[ft.NavigationBarDestination(icon=ft.Icons.PERSON, label="Word"), ft.NavigationBarDestination(icon=ft.Icons.HOME, label="Home")], bgcolor="#ff141414"),
-                    appbar=ft.AppBar(bgcolor="#ff101010", title=ft.Text("My words", color="white", size=20), center_title=True),
-                    controls=word()
-                )
-            )
-        page.update()
-
-    def view_pop(e):
-        page.views.pop()
-        page.navigate(page.views[-1].route)
-
-    page.on_route_change = route_change
-    page.on_view_pop = view_pop
-    page.navigate("/home")
-
-ft.run(main)
