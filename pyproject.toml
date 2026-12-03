@@ -1,10 +1,10 @@
 [project]
-name = "mywords"
+name = "my-words"
 version = "1.0.0"
-description = "Add word app"
-dependencies = [
-"flet==1.1.2"
-]
+description = "تطبيق كلماتي: بطاقات كلمات إنجليزية وترجمتها بالعربي"
+dependencies = ["flet==1.1.4"]
 
 [tool.flet]
-icon = "icon.png" 
+org = "com.codezone"
+product = "كلماتي"
+icon = "icon.png"
