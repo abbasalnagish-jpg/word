@@ -30,7 +30,7 @@ All UI text is in English.
 | Step debugger (breakpoints, watches, call stack) | ⛔ Not in the mobile version |
 | Integrated shell terminal / pip | ⛔ Not in the mobile version (runner is in-process Python only) |
 | Git integration | ⛔ Not in the mobile version |
-| Syntax highlighting colors inside the editor | ⚠️ Limited — Flet's `TextField` has no rich-text editing, so the editor is plain monospace text |
+| Syntax highlighting | ✅ Colored view mode (v1.1): tap the highlight button to switch the editor to a read-only VS Code Dark+/Light+ colored view (Python `tokenize`-based, with line numbers), tap again to return to editing. Colors *while typing* are ⛔ not possible — Flet's `TextField` is plain text only |
 | Extension marketplace | ⛔ Not in the mobile version (architecture is modular so features can grow) |
 
 ### Runner limitations (important)
