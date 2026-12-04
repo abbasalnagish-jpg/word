@@ -9,6 +9,8 @@ import os
 
 import flet as ft
 
+import highlight
+
 
 class EditorTab:
     def __init__(self, project: str, relpath: str, content: str, font_size: int):
@@ -16,6 +18,10 @@ class EditorTab:
         self.relpath = relpath
         self.name = relpath.replace("\\", "/").split("/")[-1]
         self.saved_content = content
+        self.font_size = font_size
+        # "edit" shows the plain TextField; "highlight" shows the colored
+        # read-only view (Flet cannot color text inside a TextField).
+        self.mode = "edit"
         self.field = ft.TextField(
             value=content,
             multiline=True,
@@ -25,6 +31,12 @@ class EditorTab:
             text_style=ft.TextStyle(font_family="monospace"),
             border=ft.InputBorder.NONE,
             hint_text="Start typing Python… (tip: type ft. for Flet classes)",
+        )
+
+    def highlight_view(self, dark: bool, word_wrap: bool):
+        """The colored read-only view of the current content."""
+        return highlight.build_view(
+            self.content, self.font_size, dark=dark, word_wrap=word_wrap
         )
 
     @property
@@ -182,7 +194,14 @@ class EditorManager:
             self.on_state_changed()
         return count
 
+    # -- view mode --------------------------------------------------------------
+    def toggle_mode(self, tab: EditorTab) -> str:
+        tab.mode = "highlight" if tab.mode == "edit" else "edit"
+        self.on_state_changed()
+        return tab.mode
+
     # -- settings ---------------------------------------------------------------
     def apply_font_size(self, size: int) -> None:
         for tab in self.tabs:
+            tab.font_size = size
             tab.field.text_size = size
