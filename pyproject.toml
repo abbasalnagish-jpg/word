@@ -1,9 +1,11 @@
 [project]
-name = "my-words"
-version = "2.0.0"
-description = "تطبيق كلماتي: بطاقات كلمات إنجليزية وترجمتها بالعربي — النسخة الثانية بتصميم UX"
+name = "codezone-ide"
+version = "1.0.0"
+description = "Code Zone IDE — a mobile Python & Flet code editor with a built-in Flet API browser"
+requires-python = ">=3.10"
 dependencies = ["flet==1.1.4"]
 
 [tool.flet]
 org = "com.codezone"
-product = "كلماتي"
+product = "Code Zone IDE"
+company = "Code Zone"
