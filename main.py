@@ -35,6 +35,7 @@ class IDEApp:
         # workspace widget refs (built in show_workspace)
         self.tab_bar = None
         self.editor_holder = None
+        self.mode_button = None
         self.suggest_bar = None
         self.suggest_row = None
         self.find_bar = None
@@ -348,6 +349,11 @@ class IDEApp:
                 "Open a file from the Files panel.", color=ft.Colors.OUTLINE
             ),
         )
+        self.mode_button = ft.IconButton(
+            icon=ft.Icons.HIGHLIGHT,
+            tooltip="Colored view (read-only)",
+            on_click=lambda e: self.toggle_highlight(),
+        )
         self.output_text = ft.Text(
             "",
             font_family="monospace",
@@ -451,6 +457,7 @@ class IDEApp:
                         tooltip="Save file",
                         on_click=lambda e: self.save_current(),
                     ),
+                    self.mode_button,
                     ft.IconButton(
                         icon=ft.Icons.SEARCH,
                         tooltip="Find & replace",
@@ -523,6 +530,14 @@ class IDEApp:
             )
         self.tab_bar.controls = chips
 
+    def toggle_highlight(self):
+        tab = self.editor.active
+        if tab is None:
+            self.snack("Open a file first.")
+            return
+        self.editor.toggle_mode(tab)
+        self.page.update()
+
     def refresh_editor_area(self):
         if self.editor_holder is None:
             return
@@ -531,8 +546,20 @@ class IDEApp:
             self.editor_holder.content = ft.Text(
                 "Open a file from the Files panel.", color=ft.Colors.OUTLINE
             )
+        elif tab.mode == "highlight":
+            self.editor_holder.content = tab.highlight_view(
+                dark=self.settings.theme == "dark",
+                word_wrap=self.settings.word_wrap,
+            )
         else:
             self.editor_holder.content = tab.field
+        if self.mode_button is not None:
+            if tab is not None and tab.mode == "highlight":
+                self.mode_button.icon = ft.Icons.EDIT
+                self.mode_button.tooltip = "Back to editing"
+            else:
+                self.mode_button.icon = ft.Icons.HIGHLIGHT
+                self.mode_button.tooltip = "Colored view (read-only)"
         self.hide_suggestions()
 
     def refresh_files(self):
