@@ -1,9 +1,9 @@
 [project]
-name = "my-words"
-version = "2.0.0"
-description = "تطبيق كلماتي: بطاقات كلمات إنجليزية وترجمتها بالعربي — النسخة الثانية بتصميم UX"
-dependencies = ["flet==1.1.4"]
+name = "text-to-voice"
+version = "1.0.0"
+description = "Convert text to voice speech with edge-tts (en-US-ChristopherNeural)"
+dependencies = ["flet==1.1.4", "edge-tts"]
 
 [tool.flet]
 org = "com.codezone"
-product = "كلماتي"
+product = "Text To Voice"
