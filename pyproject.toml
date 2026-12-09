@@ -2,7 +2,7 @@
 name = "text-to-voice"
 version = "1.0.0"
 description = "Convert text to voice speech with edge-tts (en-US-ChristopherNeural)"
-dependencies = ["flet==1.1.4", "edge-tts"]
+dependencies = ["flet==1.1.4", "flet-audio==1.1.4", "edge-tts"]
 
 [tool.flet]
 org = "com.codezone"
