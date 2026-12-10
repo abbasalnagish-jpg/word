@@ -148,7 +148,7 @@ def main(page: ft.Page):
         for item in history:
             history_column.controls.append(
                 ft.TextButton(
-                    text=item if len(item) <= 60 else item[:60] + "...",
+                    item if len(item) <= 60 else item[:60] + "...",
                     on_click=lambda e, t=item: load_from_history(t),
                 )
             )
