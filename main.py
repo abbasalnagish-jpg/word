@@ -68,7 +68,7 @@ def main(page: ft.Page):
     # مشغّل صوت واحد ثابت: يبقى محفوظاً طوال عمل التطبيق
     # حتى لا يتوقف الصوت بعد انتهاء الضغطة
     audio = Audio()
-    page.overlay.append(audio)
+    page.services.append(audio)
 
     status = ft.Text("", size=13)
     counter = ft.Text("", size=12)
