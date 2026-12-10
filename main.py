@@ -6,13 +6,13 @@ import edge_tts
 
 # الأصوات المتاحة: (المفتاح، الاسم المعروض)
 VOICES = [
-    ("en-US-ChristopherNeural", "Christopher — أمريكي عميق (الافتراضي)"),
-    ("en-US-EricNeural", "Eric — أمريكي رجالي"),
-    ("en-US-GuyNeural", "Guy — أمريكي رجالي"),
-    ("en-US-AriaNeural", "Aria — أمريكي نسائي"),
-    ("ar-EG-ShakirNeural", "شاكر — عربي مصري رجالي"),
-    ("ar-SA-HamedNeural", "حامد — عربي رجالي"),
-    ("ar-EG-SalmaNeural", "سلمى — عربي مصري نسائي"),
+    ("en-US-ChristopherNeural", "Christopher — Deep American (default)"),
+    ("en-US-EricNeural", "Eric — American Male"),
+    ("en-US-GuyNeural", "Guy — American Male"),
+    ("en-US-AriaNeural", "Aria — American Female"),
+    ("ar-EG-ShakirNeural", "Shakir — Egyptian Arabic Male"),
+    ("ar-SA-HamedNeural", "Hamed — Arabic Male"),
+    ("ar-EG-SalmaNeural", "Salma — Egyptian Arabic Female"),
 ]
 
 HISTORY_FILE = "history.json"
@@ -75,7 +75,7 @@ def main(page: ft.Page):
     def update_counter():
         text = field_word.value or ""
         words = len(text.split())
-        counter.value = f"{words} كلمة — {len(text)} حرف"
+        counter.value = f"{words} words — {len(text)} characters"
 
     def on_text_change(e):
         update_counter()
@@ -94,21 +94,21 @@ def main(page: ft.Page):
     )
 
     voice_dropdown = ft.Dropdown(
-        label="الصوت",
+        label="Voice",
         value=VOICES[0][0],
         options=[ft.dropdown.Option(key, label) for key, label in VOICES],
         expand=True,
     )
 
-    rate_label = ft.Text("السرعة: ‎-10%‎")
-    pitch_label = ft.Text("عمق الصوت: ‎-15Hz‎")
+    rate_label = ft.Text("Speed: -10%")
+    pitch_label = ft.Text("Pitch (depth): -15Hz")
 
     def on_rate_change(e):
-        rate_label.value = f"السرعة: ‎{int(rate_slider.value):+d}%‎"
+        rate_label.value = f"Speed: {int(rate_slider.value):+d}%"
         page.update()
 
     def on_pitch_change(e):
-        pitch_label.value = f"عمق الصوت: ‎{int(pitch_slider.value):+d}Hz‎"
+        pitch_label.value = f"Pitch (depth): {int(pitch_slider.value):+d}Hz"
         page.update()
 
     rate_slider = ft.Slider(
@@ -127,7 +127,7 @@ def main(page: ft.Page):
         history_column.controls = []
         if history:
             history_column.controls.append(
-                ft.Text("آخر النصوص:", weight=ft.FontWeight.BOLD))
+                ft.Text("Recent texts:", weight=ft.FontWeight.BOLD))
         for item in history:
             history_column.controls.append(
                 ft.TextButton(
@@ -152,10 +152,10 @@ def main(page: ft.Page):
     async def speek(e):
         word = field_word.value.strip() if field_word.value else ""
         if not word:
-            status.value = "اكتب نصاً أولاً"
+            status.value = "Please write some text first"
             page.update()
             return
-        status.value = "جاري تحويل النص إلى صوت..."
+        status.value = "Converting text to voice..."
         page.update()
         try:
             data = await text_to_speech(
@@ -165,11 +165,11 @@ def main(page: ft.Page):
                 int(pitch_slider.value),
             )
         except Exception:
-            status.value = "تعذر الاتصال بخدمة الصوت — تأكد من الإنترنت وحاول مجدداً"
+            status.value = "Could not connect to the voice service — check your internet and try again"
             page.update()
             return
         if not data:
-            status.value = "لم يصل صوت — حاول مجدداً"
+            status.value = "No audio received — try again"
             page.update()
             return
         remember(word)
@@ -194,7 +194,7 @@ def main(page: ft.Page):
 
     dele = ft.IconButton(ft.Icons.DELETE, on_click=d)
     stop_btn = ft.IconButton(ft.Icons.STOP_CIRCLE_OUTLINED,
-                             on_click=stop_audio, tooltip="إيقاف الصوت")
+                             on_click=stop_audio, tooltip="Stop audio")
 
     page.floating_action_button = ft.FloatingActionButton(
         icon=ft.Icons.ASSISTANT_OUTLINED,
