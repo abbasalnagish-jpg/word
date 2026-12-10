@@ -56,7 +56,8 @@ def main(page: ft.Page):
     page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE_200)
     page.dark_theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE_200)
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
-    page.padding = 24
+    page.padding = 20
+    page.spacing = 14
     page.scroll = ft.ScrollMode.AUTO
     page.appbar = ft.AppBar(
         title=ft.Text("Convert text to voice speech",
@@ -69,8 +70,15 @@ def main(page: ft.Page):
     audio = Audio()
     page.overlay.append(audio)
 
-    status = ft.Text("")
+    status = ft.Text("", size=13)
     counter = ft.Text("", size=12)
+    progress = ft.ProgressRing(width=18, height=18, visible=False)
+
+    def set_busy(busy):
+        # أثناء التحويل: عطّل زر النطق وأظهر مؤشر التحميل
+        # حتى لا يضغط المستخدم مرتين وهو منتظر
+        speak_btn.disabled = busy
+        progress.visible = busy
 
     def update_counter():
         text = field_word.value or ""
@@ -82,6 +90,7 @@ def main(page: ft.Page):
         page.update()
 
     field_word = ft.TextField(
+        label="Text",
         value="hello word!",
         hint_text="Enter the text you want to convert to voice speech.....",
         multiline=True,
@@ -100,15 +109,15 @@ def main(page: ft.Page):
         expand=True,
     )
 
-    rate_label = ft.Text("Speed: -10%")
-    pitch_label = ft.Text("Pitch (depth): -15Hz")
+    rate_value = ft.Text("-10%", weight=ft.FontWeight.BOLD)
+    pitch_value = ft.Text("-15Hz", weight=ft.FontWeight.BOLD)
 
     def on_rate_change(e):
-        rate_label.value = f"Speed: {int(rate_slider.value):+d}%"
+        rate_value.value = f"{int(rate_slider.value):+d}%"
         page.update()
 
     def on_pitch_change(e):
-        pitch_label.value = f"Pitch (depth): {int(pitch_slider.value):+d}Hz"
+        pitch_value.value = f"{int(pitch_slider.value):+d}Hz"
         page.update()
 
     rate_slider = ft.Slider(
@@ -127,7 +136,15 @@ def main(page: ft.Page):
         history_column.controls = []
         if history:
             history_column.controls.append(
-                ft.Text("Recent texts:", weight=ft.FontWeight.BOLD))
+                ft.Row(
+                    [
+                        ft.Text("Recent texts:",
+                                weight=ft.FontWeight.BOLD),
+                        ft.TextButton("Clear", on_click=clear_history),
+                    ],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                )
+            )
         for item in history:
             history_column.controls.append(
                 ft.TextButton(
@@ -135,6 +152,12 @@ def main(page: ft.Page):
                     on_click=lambda e, t=item: load_from_history(t),
                 )
             )
+
+    def clear_history(e):
+        history.clear()
+        save_history(history)
+        refresh_history()
+        page.update()
 
     def load_from_history(text):
         field_word.value = text
@@ -155,6 +178,7 @@ def main(page: ft.Page):
             status.value = "Please write some text first"
             page.update()
             return
+        set_busy(True)
         status.value = "Converting text to voice..."
         page.update()
         try:
@@ -165,10 +189,13 @@ def main(page: ft.Page):
                 int(pitch_slider.value),
             )
         except Exception:
-            status.value = "Could not connect to the voice service — check your internet and try again"
+            set_busy(False)
+            status.value = ("Could not connect to the voice service — "
+                            "check your internet and try again")
             page.update()
             return
         if not data:
+            set_busy(False)
             status.value = "No audio received — try again"
             page.update()
             return
@@ -176,7 +203,8 @@ def main(page: ft.Page):
         audio.src = data
         page.update()
         await audio.play()
-        status.value = ""
+        set_busy(False)
+        status.value = "Playing..."
         page.update()
 
     async def stop_audio(e):
@@ -187,18 +215,59 @@ def main(page: ft.Page):
         status.value = ""
         page.update()
 
+    def on_audio_state(e):
+        # لما الصوت يخلص أو يقيف، نمسح كلمة Playing
+        state = str(getattr(e, "data", "")).lower()
+        if state in ("completed", "stopped", "paused"):
+            status.value = ""
+            page.update()
+
+    audio.on_state_change = on_audio_state
+
     def d(e):
         field_word.value = ""
         update_counter()
         page.update()
 
-    dele = ft.IconButton(ft.Icons.DELETE, on_click=d)
-    stop_btn = ft.IconButton(ft.Icons.STOP_CIRCLE_OUTLINED,
-                             on_click=stop_audio, tooltip="Stop audio")
+    dele = ft.IconButton(ft.Icons.DELETE, on_click=d,
+                         tooltip="Clear text")
 
-    page.floating_action_button = ft.FloatingActionButton(
-        icon=ft.Icons.ASSISTANT_OUTLINED,
+    # زر نطق كبير وواضح بدل الزر العائم الغامض
+    speak_btn = ft.FilledButton(
+        "Speak",
+        icon=ft.Icons.PLAY_ARROW,
         on_click=speek,
+        expand=True,
+        height=52,
+    )
+    stop_btn = ft.OutlinedButton(
+        "Stop",
+        icon=ft.Icons.STOP,
+        on_click=stop_audio,
+        height=52,
+    )
+
+    # بطاقة تجمع إعدادات الصوت في مكان واحد مرتب
+    settings_card = ft.Card(
+        content=ft.Container(
+            padding=16,
+            content=ft.Column(
+                spacing=10,
+                controls=[
+                    voice_dropdown,
+                    ft.Row(
+                        [ft.Text("Speed"), rate_value],
+                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    ),
+                    rate_slider,
+                    ft.Row(
+                        [ft.Text("Pitch (depth)"), pitch_value],
+                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    ),
+                    pitch_slider,
+                ],
+            ),
+        )
     )
 
     update_counter()
@@ -206,14 +275,11 @@ def main(page: ft.Page):
 
     page.add(
         field_word,
-        ft.Row([counter, dele, stop_btn],
+        ft.Row([counter, dele],
                alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
-        voice_dropdown,
-        rate_label,
-        rate_slider,
-        pitch_label,
-        pitch_slider,
-        status,
+        ft.Row([speak_btn, stop_btn], spacing=10),
+        ft.Row([progress, status], spacing=8),
+        settings_card,
         history_column,
     )
     page.update()
