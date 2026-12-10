@@ -7,3 +7,4 @@ dependencies = ["flet==1.1.4", "flet-audio==1.1.4", "edge-tts"]
 [tool.flet]
 org = "com.codezone"
 product = "Text To Voice"
+flutter.dependencies = ["flet_audio"]
